@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>学生成绩文档系统</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主内容</a>
+
+    <header class="site-chrome" aria-label="系统导航">
+      <div class="brand-pill">
+        <span class="brand-logo" aria-hidden="true">绩</span>
+        <div>
+          <span>教务成绩</span>
+          <strong>学生成绩文档系统</strong>
+        </div>
+      </div>
+
+      <nav class="nav-list floating-nav" aria-label="主导航">
+        <button class="nav-item active" type="button" data-target="overview">总览</button>
+        <button class="nav-item" type="button" data-target="students">学生</button>
+        <button class="nav-item" type="button" data-target="grade-entry">成绩录入</button>
+        <button class="nav-item" type="button" data-target="exams">考试</button>
+        <button class="nav-item" type="button" data-target="teachers">教师</button>
+        <button class="nav-item" type="button" data-target="classes">班级</button>
+        <button class="nav-item" type="button" data-target="subjects">科目</button>
+        <button class="nav-item" type="button" data-target="statistics">统计</button>
+        <button class="nav-item" type="button" data-target="admin" id="adminTab" hidden>用户管理</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-user" id="navUser">
+          <button class="avatar" id="avatarButton" type="button" title="点击更换头像">
+            <span id="avatarLetter"></span>
+            <img id="avatarImg" src="" alt="" hidden />
+          </button>
+          <span class="username-label" id="currentUserLabel"></span>
+        </div>
+        <button id="exportButton" class="button secondary" type="button">导出数据</button>
+        <button id="openStudentDialogButton" class="button primary" type="button">新增学生</button>
+        <button id="logoutButton" class="button secondary" type="button">退出登录</button>
+      </div>
+    </header>
+
+    <main id="main" class="main-content">
+      <section id="overview" class="view active admin-home" aria-labelledby="overviewTitle">
+        <div class="system-hero">
+          <div class="hero-copy">
+            <p class="release-pill"><span></span> 成绩数据复核</p>
+            <h1 id="overviewTitle" class="local-type-hero" aria-label="把成绩录入、查漏和统计复核理清楚。">
+              <span class="type-line type-line-a">
+                <span>把</span>
+                <span class="type-word">成绩</span>
+              </span>
+              <span class="type-line type-line-b">
+                <span class="type-accent">录入</span>
+                <span>查漏</span>
+              </span>
+              <span class="type-line type-line-c">
+                <span>和统计</span>
+                <span class="type-word">复核</span>
+              </span>
+              <span class="type-line type-line-d">理清楚。</span>
+              <span class="type-media type-media-top" aria-hidden="true">
+                <img src="/assets/product-grade-entry.png" alt="" />
+              </span>
+              <span class="type-media type-media-mid" aria-hidden="true">
+                <img src="/assets/product-students.png" alt="" />
+              </span>
+            </h1>
+            <p class="hero-lede">
+              面向教务人员的成绩管理工作台。集中处理学生档案、成绩录入、考试记录和统计复核。
+            </p>
+            <div class="hero-actions">
+              <button class="button primary" type="button" data-jump-view="grade-entry">开始录入成绩</button>
+              <button class="button secondary" type="button" data-jump-view="students">查看学生档案</button>
+            </div>
+          </div>
+
+          <div class="asset-collage" aria-label="成绩系统界面预览">
+            <figure class="product-shot shot-primary">
+              <img src="/assets/product-grade-entry.png" alt="成绩录入工作台截图" />
+            </figure>
+            <figure class="product-shot shot-secondary">
+              <img src="/assets/product-students.png" alt="学生档案管理截图" />
+            </figure>
+          </div>
+        </div>
+
+        <div class="system-signals" aria-label="数据模型说明">
+          <article class="model-note-primary">
+            <span>数据范围</span>
+            <strong>学生档案、动态科目成绩、考试记录</strong>
+            <p>首页的待办、异常和统计只从这三类数据推导，不显示没有来源的教师提交率或审核率。</p>
+          </article>
+          <article>
+            <span>录入方式</span>
+            <strong>按班级和科目连续录入</strong>
+            <p>成绩录入页保留键盘操作和批量保存，减少教师逐个打开学生档案的成本。</p>
+          </article>
+          <article>
+            <span>统计口径</span>
+            <strong>按现有记录计算平均分、排名和通过率</strong>
+            <p>缺失成绩会作为数据缺口展示，不用虚拟流程指标补齐版面。</p>
+          </article>
+        </div>
+
+        <div class="section-heading operations-heading">
+          <div>
+            <p class="eyebrow">当前数据复核</p>
+            <h2>当前数据需要谁处理</h2>
+          </div>
+          <p class="muted">只基于学生、成绩和考试记录生成提示。</p>
+        </div>
+
+        <div class="ops-layout" aria-live="polite">
+          <div class="ops-main">
+            <section class="ops-primary glass-panel" aria-labelledby="todayWorkTitle">
+              <div class="ops-section-heading">
+                <h3 id="todayWorkTitle">今天有什么需要处理</h3>
+              </div>
+              <div id="todayWorkList" class="work-table"></div>
+            </section>
+
+            <section class="ops-section progress-section glass-panel" aria-labelledby="workflowProgressTitle">
+              <div class="ops-section-heading">
+                <h3 id="workflowProgressTitle">当前成绩录入和审核进度如何</h3>
+              </div>
+              <div id="workflowProgressList" class="progress-list"></div>
+            </section>
+
+            <section class="ops-section change-section glass-panel" aria-labelledby="recentChangeTitle">
+              <div class="ops-section-heading">
+                <h3 id="recentChangeTitle">最近有哪些重要修改</h3>
+              </div>
+              <div id="recentChangeList" class="change-list"></div>
+            </section>
+          </div>
+
+          <aside class="ops-side" aria-label="异常与数据边界">
+            <section class="ops-section glass-panel" aria-labelledby="courseExceptionTitle">
+              <div class="ops-section-heading">
+                <h3 id="courseExceptionTitle">哪些课程存在异常</h3>
+              </div>
+              <div id="courseExceptionList" class="work-list"></div>
+            </section>
+
+            <section class="ops-section data-gap glass-panel" aria-labelledby="teacherSubmissionTitle">
+              <div class="ops-section-heading">
+                <h3 id="teacherSubmissionTitle">哪些教师尚未提交成绩</h3>
+              </div>
+              <div id="teacherSubmissionList" class="work-list"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="students" class="view" aria-labelledby="studentsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">学生档案</p>
+            <h2 id="studentsTitle">学生档案</h2>
+          </div>
+          <p id="studentCountText" class="muted">0 条记录</p>
+        </div>
+        <form id="filterForm" class="filter-bar glass-panel" role="search">
+          <label>
+            <span>关键词</span>
+            <input id="queryInput" name="query" type="search" autocomplete="off" placeholder="学号、姓名、班级" />
+          </label>
+          <label>
+            <span>班级</span>
+            <select id="classFilter" name="class_name">
+              <option value="">全部班级</option>
+            </select>
+          </label>
+          <label>
+            <span>科目</span>
+            <select id="subjectFilter" name="subject">
+              <option value="">全部科目</option>
+            </select>
+          </label>
+          <label>
+            <span>最低分</span>
+            <input id="minScoreInput" name="min_score" type="number" min="0" max="100" step="0.5" />
+          </label>
+          <button class="button primary" type="submit">筛选</button>
+        </form>
+
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">学号</th>
+                <th scope="col">姓名</th>
+                <th scope="col">班级</th>
+                <th scope="col">负责教师</th>
+                <th scope="col">当前成绩</th>
+                <th scope="col">平均分</th>
+                <th scope="col">考试记录</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state glass-panel" hidden>暂无匹配学生</div>
+      </section>
+
+      <section id="grade-entry" class="view grade-entry-workbench" aria-labelledby="gradeEntryTitle">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">成绩录入</p>
+            <h2 id="gradeEntryTitle">成绩录入</h2>
+            <p class="muted">面向教师连续录入：筛选班级和科目后，可直接在表格中逐行输入。</p>
+          </div>
+          <p class="entry-shortcuts">Enter 下一个 · ↑/↓ 移动 · Ctrl+S 保存</p>
+        </div>
+
+        <form id="gradeEntryForm" class="grade-entry-filter glass-panel" role="search">
+          <label>
+            <span>班级</span>
+            <select id="gradeEntryClassFilter">
+              <option value="">全部班级</option>
+            </select>
+          </label>
+          <label>
+            <span>录入科目</span>
+            <select id="gradeEntrySubjectSelect" required>
+              <option value="">选择科目</option>
+            </select>
+          </label>
+          <label>
+            <span>关键词</span>
+            <input id="gradeEntryQueryInput" type="search" autocomplete="off" placeholder="学号、姓名" />
+          </label>
+          <label>
+            <span>显示</span>
+            <select id="gradeEntryViewFilter">
+              <option value="all">全部学生</option>
+              <option value="dirty">仅已修改</option>
+              <option value="invalid">仅异常</option>
+            </select>
+          </label>
+          <button class="button secondary" type="submit">应用筛选</button>
+        </form>
+
+        <div class="sticky-entry-actions glass-panel">
+          <div class="entry-save-summary" aria-live="polite">
+            <strong id="gradeEntryDirtyCount">0</strong> 项已修改
+            <span aria-hidden="true">·</span>
+            <strong id="gradeEntryInvalidCount">0</strong> 项异常
+            <span aria-hidden="true">·</span>
+            <span id="gradeEntryVisibleCount">0 名学生</span>
+          </div>
+          <div class="toolbar">
+            <button id="resetGradeEntriesButton" class="button secondary" type="button" disabled>撤销本页修改</button>
+            <button id="saveGradeEntriesButton" class="button primary" type="button" disabled>保存修改</button>
+          </div>
+        </div>
+
+        <div class="table-wrap grade-entry-table-wrap glass-panel">
+          <table class="data-table grade-entry-table">
+            <thead>
+              <tr>
+                <th scope="col">序号</th>
+                <th scope="col">学号</th>
+                <th scope="col">姓名</th>
+                <th scope="col">班级</th>
+                <th scope="col">原成绩</th>
+                <th scope="col">录入成绩</th>
+                <th scope="col">变化</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody id="gradeEntryTableBody"></tbody>
+          </table>
+        </div>
+        <div id="gradeEntryEmptyState" class="empty-state glass-panel" hidden>暂无匹配学生</div>
+      </section>
+
+      <section id="exams" class="view" aria-labelledby="examsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">考试记录</p>
+            <h2 id="examsTitle">考试记录</h2>
+          </div>
+          <p id="examCountText" class="muted">0 条记录</p>
+        </div>
+        <form id="examFilterForm" class="filter-bar compact glass-panel" role="search">
+          <label>
+            <span>关键词</span>
+            <input id="examQueryInput" type="search" autocomplete="off" placeholder="学号、姓名、班级" />
+          </label>
+          <label>
+            <span>班级</span>
+            <select id="examClassFilter">
+              <option value="">全部班级</option>
+            </select>
+          </label>
+          <label>
+            <span>科目</span>
+            <select id="examSubjectFilter">
+              <option value="">全部科目</option>
+            </select>
+          </label>
+          <label>
+            <span>类型</span>
+            <select id="examTypeFilter">
+              <option value="">全部类型</option>
+            </select>
+          </label>
+          <label>
+            <span>学期</span>
+            <select id="examTermFilter">
+              <option value="">全部学期</option>
+            </select>
+          </label>
+          <label>
+            <span>最低分</span>
+            <input id="examMinScoreInput" type="number" min="0" max="100" step="0.5" />
+          </label>
+          <button class="button primary" type="submit">筛选</button>
+        </form>
+
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">学生</th>
+                <th scope="col">班级</th>
+                <th scope="col">科目</th>
+                <th scope="col">类型</th>
+                <th scope="col">学期</th>
+                <th scope="col">分数</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="examTableBody"></tbody>
+          </table>
+        </div>
+        <div id="examEmptyState" class="empty-state glass-panel" hidden>暂无匹配考试记录</div>
+      </section>
+
+      <section id="statistics" class="view" aria-labelledby="statisticsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">统计分析</p>
+            <h2 id="statisticsTitle">统计分析</h2>
+          </div>
+          <p class="muted">排名、班级与科目表现</p>
+        </div>
+        <div class="analytics-grid">
+          <section class="panel glass-panel" aria-labelledby="subjectTitle">
+            <div class="panel-heading">
+              <h3 id="subjectTitle">科目统计</h3>
+            </div>
+            <div id="subjectStatsList" class="stat-list"></div>
+          </section>
+          <section class="panel glass-panel" aria-labelledby="rankTitle">
+            <div class="panel-heading">
+              <h3 id="rankTitle">综合排名</h3>
+            </div>
+            <div id="rankingList" class="ranking-list"></div>
+          </section>
+          <section class="panel glass-panel" aria-labelledby="classStatsTitle">
+            <div class="panel-heading">
+              <h3 id="classStatsTitle">班级表现</h3>
+            </div>
+            <div id="classStatsList" class="stat-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="teachers" class="view" aria-labelledby="teachersTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">教师管理</p>
+            <h2 id="teachersTitle">教师档案</h2>
+          </div>
+          <p id="teacherCountText" class="muted">0 位教师</p>
+        </div>
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">教师编号</th>
+                <th scope="col">工号</th>
+                <th scope="col">姓名</th>
+                <th scope="col">院系</th>
+                <th scope="col">电话</th>
+                <th scope="col">负责学生</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="teacherTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="classes" class="view" aria-labelledby="classesTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">班级管理</p>
+            <h2 id="classesTitle">班级信息</h2>
+          </div>
+          <p id="classCountText" class="muted">0 个班级</p>
+        </div>
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">班级编号</th>
+                <th scope="col">班级名称</th>
+                <th scope="col">年级</th>
+                <th scope="col">班主任</th>
+                <th scope="col">学生人数</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="classTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="subjects" class="view" aria-labelledby="subjectsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">科目管理</p>
+            <h2 id="subjectsTitle">科目信息</h2>
+          </div>
+          <p id="subjectCountText" class="muted">0 个科目</p>
+        </div>
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">科目编号</th>
+                <th scope="col">科目名称</th>
+                <th scope="col">学分</th>
+                <th scope="col">描述</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="subjectTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="admin" class="view" aria-labelledby="adminTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">系统管理</p>
+            <h2 id="adminTitle">用户管理</h2>
+          </div>
+          <p id="userCountText" class="muted">0 个用户</p>
+        </div>
+        <div class="table-wrap glass-panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">用户名</th>
+                <th scope="col">角色</th>
+                <th scope="col">创建时间</th>
+                <th scope="col">最后登录</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="studentDialog" class="dialog glass-panel">
+      <form id="studentForm" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="studentDialogTitle">新增学生</h2>
+          <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            <span>学号</span>
+            <input id="studentIdInput" name="student_id" required />
+          </label>
+          <label>
+            <span>姓名</span>
+            <input id="studentNameInput" name="name" required />
+          </label>
+          <label>
+            <span>班级</span>
+            <input id="studentClassInput" name="class_name" required />
+          </label>
+          <label>
+            <span>负责教师</span>
+            <select id="studentTeacherInput" name="teacher_id">
+              <option value="">未指定</option>
+            </select>
+          </label>
+          <label class="full-span">
+            <span>成绩</span>
+            <textarea id="studentScoresInput" name="scores" rows="4" placeholder="Python:88, 数据库:92"></textarea>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="examDialog" class="dialog glass-panel">
+      <form id="examForm" method="dialog">
+        <div class="dialog-heading">
+          <h2>添加考试记录</h2>
+          <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="examStudentIdInput" type="hidden" />
+        <div class="form-grid">
+          <label>
+            <span>科目</span>
+            <input id="examSubjectInput" required />
+          </label>
+          <label>
+            <span>分数</span>
+            <input id="examScoreInput" type="number" min="0" max="100" step="0.5" required />
+          </label>
+          <label>
+            <span>类型</span>
+            <input id="examTypeInput" placeholder="期中 / 期末 / 补考" required />
+          </label>
+          <label>
+            <span>学期</span>
+            <input id="examTermInput" placeholder="2026春" required />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="avatarDialog" class="dialog glass-panel">
+      <div class="dialog-heading">
+        <h2>更换头像</h2>
+        <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <div class="avatar-upload-area">
+        <div class="avatar-preview" id="avatarPreview">
+          <span id="avatarPreviewLetter"></span>
+          <img id="avatarPreviewImg" src="" alt="" hidden />
+        </div>
+        <div class="avatar-drop-zone" id="avatarDropZone">
+          <span class="drop-icon">📁</span>
+          <span class="drop-text">点击选择图片或拖拽到此处</span>
+          <span class="drop-hint">支持 PNG、JPG、GIF、WebP，最大 5MB</span>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+        <div class="avatar-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" id="avatarUploadButton" type="button" disabled>上传头像</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Teacher Dialog -->
+    <dialog id="teacherDialog" class="dialog glass-panel">
+      <form id="teacherForm" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="teacherDialogTitle">新增教师</h2>
+          <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="teacherIdOriginal" type="hidden" />
+        <div class="form-grid">
+          <label>
+            <span>教师编号</span>
+            <input id="teacherIdInput" name="teacher_id" required />
+          </label>
+          <label>
+            <span>工号</span>
+            <input id="teacherEmployeeIdInput" name="employee_id" required />
+          </label>
+          <label>
+            <span>姓名</span>
+            <input id="teacherNameInput" name="name" required />
+          </label>
+          <label>
+            <span>院系</span>
+            <input id="teacherDeptInput" name="department" required />
+          </label>
+          <label>
+            <span>电话</span>
+            <input id="teacherPhoneInput" name="phone" />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Class Dialog -->
+    <dialog id="classDialog" class="dialog glass-panel">
+      <form id="classForm" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="classDialogTitle">新增班级</h2>
+          <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="classIdOriginal" type="hidden" />
+        <div class="form-grid">
+          <label>
+            <span>班级编号</span>
+            <input id="classIdInput" name="class_id" required />
+          </label>
+          <label>
+            <span>班级名称</span>
+            <input id="classNameInput" name="class_name" required />
+          </label>
+          <label>
+            <span>年级</span>
+            <input id="classGradeInput" name="grade" required />
+          </label>
+          <label>
+            <span>班主任</span>
+            <select id="classHeadTeacherInput" name="head_teacher_id">
+              <option value="">无</option>
+            </select>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Subject Dialog -->
+    <dialog id="subjectDialog" class="dialog glass-panel">
+      <form id="subjectForm" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="subjectDialogTitle">新增科目</h2>
+          <button class="icon-button" value="cancel" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="subjectIdOriginal" type="hidden" />
+        <div class="form-grid">
+          <label>
+            <span>科目编号</span>
+            <input id="subjectIdInput" name="subject_id" required />
+          </label>
+          <label>
+            <span>科目名称</span>
+            <input id="subjectNameInput" name="subject_name" required />
+          </label>
+          <label>
+            <span>学分</span>
+            <input id="subjectCreditInput" name="credit" type="number" min="0" max="10" step="0.5" />
+          </label>
+          <label class="full-span">
+            <span>描述</span>
+            <textarea id="subjectDescInput" name="description" rows="2"></textarea>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" data-close-dialog>取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast glass-panel" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
